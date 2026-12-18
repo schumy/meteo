@@ -13,6 +13,7 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
         "past_days": past_d,        #masimo 92 gg
 
         #parametri ritornati (24xgg)
+        #per quelli orai daily aggiungere mean e sum su precipitation
         "hourly": [
             "temperature_2m",
             "relative_humidity_2m",
@@ -23,6 +24,9 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
     risposta = requests.get(url, params=params, timeout=10)
     risposta.raise_for_status()
     dati = risposta.json()
+
+    #per testing
+    print("CHIAMATA API METEO FATTA")
 
     return dati["hourly"]
 

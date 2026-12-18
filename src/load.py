@@ -4,25 +4,34 @@ import sqlite3
 
 #devo passargli le liste trasformate
 
-def load(righe):
+#righe sono le osservazioni della lista (singolo dizionario)
+#qui ci entro quando voglio SOVRASCRIVERE o CREARE un nuovo db
+def load(righe: list, citta):
 
-    con = sqlite3.connect("data/meteo.db")
+    path = f"data/{citta}.db"
+    con = sqlite3.connect(path)
     
     #cursore per muoversi nel db
     cur = con.cursor()     
 
+    #elimina tabella se esiste
+    cur.execute("DROP TABLE IF EXISTS meteo")
+
     #creazione tabella se non esiste
-    cur.execute("""CREATE TABLE IF NOT EXISTS meteo_30_giorni (
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS meteo (
         Ora TEXT UNIQUE,
         Temperatura REAL,  
         Umidita REAL, 
         Precipitazioni REAL
-        )"""
+        )
+        """
     )
 
     
     cur.executemany("""
-    INSERT OR IGNORE INTO meteo_30_giorni (Ora, Temperatura, Umidita, Precipitazioni)
+    INSERT OR IGNORE INTO meteo (Ora, Temperatura, Umidita, Precipitazioni)
     VALUES(:Ora, :Temperatura, :Umidita, :Precipitazioni)
     """, righe)
 
