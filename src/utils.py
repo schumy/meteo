@@ -1,6 +1,7 @@
 import sqlite3
 
-def info(citta):
+#RITORNA LE INFORMAZIONI DELLA CITTA 
+def info(citta) -> list:
     path = f"data/{citta}.db"
     with sqlite3.connect(path) as con:
         cur = con.cursor()
@@ -41,8 +42,63 @@ def info(citta):
             {"metrica": "precipitazioni", "min": inf["mm_min"], "media": inf["mm_avg"], "max": inf["mm_max"], "totali": inf["mm_tot"], },
     ]
 
+#ritorna il numero di giorni nel quale è stato superato il limite
+def wind(citta):
+    path = f"data/{citta}.db"
+
+    with sqlite3.connect(path) as conn:
+        curr = conn.cursor()
+        curr.execute(
+            """
+            SELECT MAX(Vento) FROM meteo
+            GROUP BY date(Ora)    
+            """
+        )
+        vett = curr.fetchall()
+
+    return vett
+
+
+def airquality(citta):
+    path = f"data/{citta}.db"
+
+    with sqlite3.connect(path) as conn:
+        curr = conn.cursor()
+        curr.execute(
+            """
+            SELECT MAX(Pm10), MAX(Pm2_5) FROM pm
+            GROUP BY date(Ora) 
+            """
+        )
+        vett = curr.fetchall()
+
+    return vett 
+
+# fig, axis = plt.subplots(1, len(citta), figsize=(10, 6), sharey=True)
+# fig.suptitle("VENTO")
+
+# for c, ax in zip(citta, axis):
+#     x = np.arange(1, 31)
+
+#     #porto gli elementi in una lista
+#     vel_vento_giorn = wind(c)
+#     y = [el[0] for el in vel_vento_giorn]
+
+#     ax.bar(x, y)
+#     ax.set_title(c.title())
+
+def tabella_esiste(path, nome_tabella):
+    with sqlite3.connect(path) as conn:
+        cur = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+            (nome_tabella,),
+        )
+    return cur.fetchone() is not None
+
+
 def main():
-    ...
+    print(airquality("pordenone"))
+    
 
 if __name__ == "__main__":
     main()

@@ -8,6 +8,7 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
         #parametri da passare
         "latitude": lat,
         "longitude": lon,
+        "timezone": "auto",
         "current_weather": True,
         "forecast_days": 0,      #massimo 16gg
         "past_days": past_d,        #masimo 92 gg
@@ -17,7 +18,8 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
         "hourly": [
             "temperature_2m",
             "relative_humidity_2m",
-            "precipitation"
+            "precipitation",
+            "wind_speed_10m"
         ]
     }
 
@@ -25,14 +27,29 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
     risposta.raise_for_status()
     dati = risposta.json()
 
-    #per testing
-    print("CHIAMATA API METEO FATTA")
+    return dati["hourly"]
 
+
+def pm(lat=45.96, lon=12.66, past_d=1):
+    url = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+    params = {
+    "latitude": lat,
+    "longitude": lon,
+    "forecast_days" : 0,
+    "hourly": ["pm10", "pm2_5"],
+    "timezone": "auto",
+    "past_days": past_d,
+
+    }
+    pm = requests.get(url, params)
+    pm.raise_for_status()
+    dati = pm.json()
+    
     return dati["hourly"]
 
 def main():
-    diz = previsioni()
-    print(diz)
+    print(pm().keys())
 
 if __name__ == "__main__":
     main()
