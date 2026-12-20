@@ -1,7 +1,5 @@
 #codice che trasforma i dati estratti per rendere più facile il caricamento
 
-from src.extract import pm
-
 def transform(prev) -> list:
 
     #lista di dizionari da ritornare
