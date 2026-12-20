@@ -3,6 +3,7 @@
 Programma da terminale in Python che scarica dati meteo e di qualità dell'aria di due città italiane, li salva in database SQLite e li confronta con un riepilogo testuale e con dei grafici.
 
 ![Esempio di grafici](immagini/grafici.png)
+![Esempio output testuale](immagini/op_testuale.png)
 
 ## Cosa fa
 
@@ -89,6 +90,7 @@ I valori giornalieri mostrati nei grafici si ottengono con query di aggregazione
 - Le ore sono nel fuso orario locale della città.
 - Le città sono cercate con il geocoding di Open-Meteo limitandosi all'Italia.
 - Le città vanno scritte con il nome esatto.
+- Mancano umidità e temperatura totali perchè il dato, in questo caso, non ha rilevanza.
 
 ## Possibili sviluppi
 
