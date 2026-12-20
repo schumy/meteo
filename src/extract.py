@@ -9,7 +9,6 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
         "latitude": lat,
         "longitude": lon,
         "timezone": "auto",
-        "current_weather": True,
         "forecast_days": 0,      #massimo 16gg
         "past_days": past_d,        #masimo 92 gg
 
@@ -29,7 +28,7 @@ def previsioni(lat=45.96, lon=12.66, past_d=1) -> dict:
 
     return dati["hourly"]
 
-
+#estrazione dati polveri sottili (pm2_5 non utilizzato)
 def pm(lat=45.96, lon=12.66, past_d=1):
     url = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
@@ -42,14 +41,14 @@ def pm(lat=45.96, lon=12.66, past_d=1):
     "past_days": past_d,
 
     }
-    pm = requests.get(url, params)
+    pm = requests.get(url, params, timeout=10)
     pm.raise_for_status()
     dati = pm.json()
     
     return dati["hourly"]
 
 def main():
-    print(pm().keys())
+    ...
 
 if __name__ == "__main__":
     main()

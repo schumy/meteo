@@ -6,7 +6,7 @@
 import requests
 
 def coord(citta, count=1, countryCode="IT") -> tuple[float, float]:
-    url = "https://geocoding-api.open-meteo.com/v1/search?name=Berlin&count=10&language=en&format=json"
+    url = "https://geocoding-api.open-meteo.com/v1/search"
     
     params = {
         "name": citta,
@@ -19,13 +19,16 @@ def coord(citta, count=1, countryCode="IT") -> tuple[float, float]:
     risposta.raise_for_status()
     dati = risposta.json()
 
-    risultati = dati["results"][0]
+    risultati = dati.get("results")     #restituisce None in caso non ci siano citta
     if not risultati:
         raise ValueError(f"Nessuna località trovata per: {citta}")
-        
-    #estraggo lat e lon
-    return risultati["latitude"], risultati["longitude"]
 
+    primo = risultati[0]
+    #estraggo lat e lon
+
+    if primo["name"].lower() == citta: 
+        return primo["latitude"], primo["longitude"]
+    else: raise ValueError
 
 def main():
     coord("Pordenone")

@@ -1,8 +1,5 @@
 #codice che carica i dati nel db
 import sqlite3
-from src.utils import tabella_esiste, airquality
-from src.transform import trans_pm
-from src.extract import pm
 
 #devo passargli le liste trasformate
 
@@ -83,9 +80,7 @@ def load_pm(righe: list, citta):
 
 
 def main():
-    #load_pm(trans_pm(pm()), "pordenone")
-    vet = airquality("pordenone")
-    print(vet)
+    ...
 
 if __name__ == "__main__":
     main()

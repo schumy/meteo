@@ -1,4 +1,6 @@
 import sqlite3
+from src.coordinate import coord
+from requests import RequestException
 
 #RITORNA LE INFORMAZIONI DELLA CITTA 
 def info(citta) -> list:
@@ -42,50 +44,53 @@ def info(citta) -> list:
             {"metrica": "precipitazioni", "min": inf["mm_min"], "media": inf["mm_avg"], "max": inf["mm_max"], "totali": inf["mm_tot"], },
     ]
 
-#ritorna il numero di giorni nel quale è stato superato il limite
+#ritorna la velocità del vento nei giorni
 def wind(citta):
     path = f"data/{citta}.db"
 
     with sqlite3.connect(path) as conn:
-        curr = conn.cursor()
-        curr.execute(
+        righe = conn.execute(
             """
-            SELECT MAX(Vento) FROM meteo
-            GROUP BY date(Ora)    
+            SELECT date(Ora), MAX(Vento) FROM meteo
+            GROUP BY date(Ora)
+            ORDER BY date(Ora)
             """
-        )
-        vett = curr.fetchall()
+        ).fetchall()
 
-    return vett
-
+    return dict(righe)
 
 def airquality(citta):
     path = f"data/{citta}.db"
 
     with sqlite3.connect(path) as conn:
-        curr = conn.cursor()
-        curr.execute(
+        righe = conn.execute(
             """
-            SELECT MAX(Pm10), MAX(Pm2_5) FROM pm
+            SELECT date(Ora), MAX(Pm10) FROM pm
             GROUP BY date(Ora) 
+            ORDER BY date(Ora)
             """
-        )
-        vett = curr.fetchall()
+        ).fetchall()
+
+    return dict(righe)
+
+#ritorna il periodo delle misurazione salvate
+def periodo(citta):
+    path = f"data/{citta}.db"
+
+    with sqlite3.connect(path) as conn:
+            curr = conn.cursor()
+            curr.execute(
+                """
+                SELECT date(Ora) FROM pm
+                GROUP BY date(Ora) 
+                ORDER BY date(Ora) DESC
+                LIMIT(30)
+                """
+            )
+            tmp = list(curr.fetchall())
+            vett = [i[0] for i in tmp]
 
     return vett 
-
-# fig, axis = plt.subplots(1, len(citta), figsize=(10, 6), sharey=True)
-# fig.suptitle("VENTO")
-
-# for c, ax in zip(citta, axis):
-#     x = np.arange(1, 31)
-
-#     #porto gli elementi in una lista
-#     vel_vento_giorn = wind(c)
-#     y = [el[0] for el in vel_vento_giorn]
-
-#     ax.bar(x, y)
-#     ax.set_title(c.title())
 
 def tabella_esiste(path, nome_tabella):
     with sqlite3.connect(path) as conn:
@@ -95,7 +100,36 @@ def tabella_esiste(path, nome_tabella):
         )
     return cur.fetchone() is not None
 
+#cerco i giorni in comune delle previsioni
+def giorni_com(citta: tuple) -> list:
 
+    #salvo in dict i giorni delle misurazioni delle due citta
+    #e guardo da entrambe le tabelle
+    dati = {c: set(wind(c)) & set(periodo(c)) for c in citta}
+
+    #cerco solo quelli comuni
+    return sorted(set.intersection(*dati.values()))
+
+def chiedi_citta(stringa: str) -> str:
+    while True:
+        c = input(stringa).strip().lower()
+
+        if not c:
+            print("Inserire nome città.")
+            continue
+
+        try:
+            coord(c)
+            return c
+
+        except ValueError:
+            print(f"Città {c} non trovata, riprovare.")
+
+        except RequestException:
+            print("Problema di rete, riprovare.")
+            raise SystemExit(1)
+
+        
 def main():
     print(airquality("pordenone"))
     

@@ -35,7 +35,7 @@ def trans_pm(prev):
     return ritorno
 
 def main():
-    print(trans_pm(pm()))
+    ...
 
 if __name__ == "__main__":
     main()
